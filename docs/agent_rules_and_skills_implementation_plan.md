@@ -133,7 +133,7 @@ flowchart TD
 
 ## 5. Detailed Phased Implementation Plan
 
-### Phase 1: Rebalance Rule Triggers & Upgrade Core `always_on` Rules
+### Phase 1: Rebalance Rule Triggers & Upgrade Core `always_on` Rules *(Completed)*
 
 **Goal:** Ensure the 4 universal rules are `always_on`, scope the remaining 8 rules to `glob` or `model_decision`, and merge Glances' behavioral guardrails into [communication.md](../.agents/rules/communication.md).
 
@@ -156,7 +156,7 @@ flowchart TD
 
 ---
 
-### Phase 2: Strengthen C++17 Safety, Hot-Path & Anti-Slop Rules
+### Phase 2: Strengthen C++17 Safety, Hot-Path & Anti-Slop Rules *(Completed)*
 
 **Goal:** Incorporate the highest-impact C++17 engineering guardrails from `llama.cpp`, `shader-slang`, and `lvgl`.
 
@@ -266,6 +266,7 @@ Run the following verification checks after completing Phases 1–4:
 | Modify | `.agents/rules/compliance.md` | 2 |
 | Modify | `.agents/rules/cpp17-raii.md` | 1, 2 |
 | Modify | `.agents/rules/verification-checklist.md` | 2 |
+| Modify | `.agents/skills/cpp-verification/SKILL.md` | 2 |
 | Modify | `.agents/rules/domain-modeling.md`, `iwyu-cstdint.md`, `zen-principles.md`, `relative-paths-docs.md`, `testing.md`, `doxygen.md`, `git-commits.md` | 1 |
 | Modify | `.agents/skills/code-review/SKILL.md` | 3 |
 | Create | `.agents/skills/new-protocol-lib/SKILL.md` | 3 |

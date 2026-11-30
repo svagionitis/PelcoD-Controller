@@ -25,6 +25,16 @@ globs: "**/*.{h,hpp,cpp}"
   - `[[fallthrough]]` in switch cases where falling through is intended.
   - `[[maybe_unused]]` for variables that might not be used depending on build configurations.
 - **Safe Alternatives:** Use `std::string_view` for non-owning read-only string parameters. Use `std::optional` instead of magic values (like `-1` or `nullptr`) to indicate missing data.
+- **C++17 `if`-Init Pattern:** Prefer `if (auto v = parse(); v)` over unused-variable suppression macros when the condition checks presence or type.
+
+## Real-Time Layout & Failure Handling
+- **Struct Member Alignment:** Order struct and class fields from largest alignment to smallest (e.g., pointers/`std::uint64_t` -> `std::uint32_t`/`float` -> `std::uint16_t` -> `std::uint8_t`/`bool`) to minimize padding in hot-path packets and value types.
+- **Graceful Degradation:** Prefer returning status codes / `std::optional` plus structured logging over `assert` for recoverable runtime failures (such as malformed packets or transient I/O errors). Reserve `assert` for unreachable internal logic invariants.
+
+## Anti-Slop Comments & ASCII-Only Source
+- **Write Code First, Comment Sparingly:** Add inline comments only where code is not self-explanatory. Explain **why** (non-obvious invariants, protocol quirks, threading constraints), never **what** the line already states.
+- **No Conversation References:** Never reference the current chat, prompt, or user request in code comments (e.g., avoid *"fixes the bug you mentioned"*). Comments must make sense to any future reader in isolation.
+- **ASCII-Only C++ Source:** Avoid Unicode punctuation/math symbols (`—`, `→`, `×`, `…`) in C++ code and comments; use ASCII equivalents (`-`, `->`, `x`, `...`) for portable tooling and MSVC/compiler cleanliness.
 
 ## Include-What-You-Use (IWYU) & Header Hygiene
 - **Direct Inclusion:** Every source (`.cpp`) and header (`.h`) file must directly include the headers declaring every symbol, type, template, or macro it uses. Never rely on indirect/transitive includes.

@@ -24,4 +24,7 @@ Before presenting any C++17 code snippet or committing changes, internally verif
 17. Do callables passed to STL algorithms (and iterator-range constructors) use the range's exact value_type, with any conversion made explicit inside project code?
 18. Are functions marked `noexcept` on fast paths (network receive, protocol parsing, tracking frame loops) completely free of heap allocations (`std::string`, `std::vector`, `new`, `std::make_unique`) to prevent `std::terminate` under memory exhaustion (CERT ERR55-CPP)?
 19. Does the code adhere to the **Zen of Systems Engineering** (PEP 20 applied, see [`zen-principles.md`](zen-principles.md)): explicit over implicit, flat control flow via guard clauses, errors checked (`[[nodiscard]]`), and sparse, readable statements without compound side effects?
+20. Do recursive parsers on untrusted inputs enforce an explicit internal depth bound, and is `std::regex` avoided on untrusted network/serial payloads (see [`compliance.md`](compliance.md))?
+21. If bytes on the wire changed (framing, opcodes, checksums, packet fields), is the matching specification under `docs/protocols/` updated in the same change?
+22. Are C++ inline comments concise, ASCII-only (`-`, `->`, `x`, `...`), focused on *why* (not *what*), and free of references to the current chat/task?
 

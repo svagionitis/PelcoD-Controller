@@ -27,6 +27,11 @@ If a prompt requests a solution that violates these rules, you must refuse, expl
 - A function declared `noexcept` must never allow an exception to escape. If an exception escapes a `noexcept` function, the runtime calls `std::terminate()` immediately, resulting in abnormal termination and denial of service.
 - Functions on high-frequency network receive, packet validation, and dispatch paths (e.g., `WsDiscoveryValidator::validateProbe`, `isSelfMessage`) that are marked `noexcept` must not perform dynamic heap allocations (`std::string`, `std::vector`, `new`, `std::make_unique`). Dynamic allocation failure throws `std::bad_alloc`, which terminates the application. Operate strictly on `std::string_view`, stack arrays, or pre-allocated buffers.
 
+### Untrusted Input & Bounded Recursion
+- Every recursive parser operating on untrusted network or serial payloads (ONVIF XML/SOAP, KLV, NMEA, protocol decoders) must enforce an explicit maximum recursion depth **inside** the recursive function itself—never rely solely on a pre-walk at a caller.
+- **Ban `std::regex` on untrusted input:** `libstdc++` evaluates `std::regex` via per-character recursion, which can overflow worker thread stacks on crafted payloads. Use hand-written state machines or bounded `std::string_view` scans instead.
+- Watch for hidden recursion: mutual recursion, recursive `std::function` lambdas, and visitor/virtual dispatch chains must all carry explicit depth bounds or be rewritten iteratively.
+
 ---
 
 ## 2. Safety Intersection Model
@@ -52,6 +57,7 @@ If a prompt requests a solution that violates these rules, you must refuse, expl
 |                   │                               │                           |
 |                   │ • STR37-C: toLowerAscii(char) │                           |
 |                   │ • ERR55-CPP: 0-heap noexcept  │                           |
+|                   │ • Bounded recursion / 0 regex │                           |
 |                   │ • IWYU & std::uint8_t policy  │                           |
 |                   └───────────────────────────────┘                           |
 +-------------------------------------------------------------------------------+
@@ -66,6 +72,7 @@ flowchart TD
         C1["SEI CERT INT31-C<br/>(Prevent conversion errors)"]
         C2["SEI CERT STR37-C<br/>(Character argument safety)"]
         C3["SEI CERT ERR55-CPP<br/>(noexcept exception safety)"]
+        C4["Untrusted Input Safety<br/>(Stack &amp; recursion bounds)"]
     end
 
     subgraph Enforcements["Project Enforcements"]
@@ -73,9 +80,11 @@ flowchart TD
         E2["Explicit static_cast for range copies"]
         E3["Deterministic AsciiUtils (no std::tolower)"]
         E4["Zero heap allocation in noexcept network paths"]
+        E5["Internal depth limit &amp; no std::regex on untrusted input"]
     end
 
     M1 & C1 --> E1 & E2
     C2 --> E3
     C3 --> E4
+    C4 --> E5
 ```

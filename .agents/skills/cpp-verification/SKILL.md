@@ -6,7 +6,7 @@ description: >-
 
 # C++17 Verification Checklist & Safety Gate
 
-Before presenting any C++17 code snippet, writing an implementation file, or proposing a refactoring across any library in this repository, internally verify the code against this comprehensive 19-point safety gate.
+Before presenting any C++17 code snippet, writing an implementation file, or proposing a refactoring across any library in this repository, internally verify the code against this comprehensive 22-point safety gate.
 
 ---
 
@@ -26,7 +26,7 @@ Before presenting any C++17 code snippet, writing an implementation file, or pro
 |         └── [6. Documentation]: Full Doxygen, relative paths, ASCII & Mermaid |
 |         │                                                                     |
 |         ▼                                                                     |
-|   Pass All 19 Checks -> Approved for Output / Merge                           |
+|   Pass All 22 Checks -> Approved for Output / Merge                           |
 +-------------------------------------------------------------------------------+
 ```
 
@@ -48,7 +48,7 @@ flowchart TD
 
 ---
 
-## 2. The 19-Point Verification Checklist
+## 2. The 22-Point Verification Checklist
 
 1. **RAII / Memory:** Did I use any raw `new` or `delete`? (If yes, rewrite using RAII/smart pointers like `std::unique_ptr`).
 2. **Explicit Initialization:** Are all variables explicitly initialized using `{}` where possible (e.g. `int count{0};`, `std::uint8_t byte{0x00};`)?
@@ -69,6 +69,9 @@ flowchart TD
 17. **STL Value Types & Conversions:** Do callables passed to STL algorithms take the range's exact `value_type`? Are iterator-range constructors between differing signed/unsigned types avoided in favor of explicit `static_cast` in project code?
 18. **Exception Safety & Fast Paths (CERT ERR55-CPP):** Are all functions declared `noexcept` on network receive, protocol parsing, and tracking frame loops **100% free of dynamic heap allocations** (`std::string`, `std::vector`, `new`, `std::make_unique`) to prevent `std::bad_alloc` triggering `std::terminate`?
 19. **Zen of Systems Engineering (PEP 20):** Does the code follow the Zen of Engineering (per [zen-principles.md](../../rules/zen-principles.md)): explicit over implicit, flat control flow via early returns ($\le 2$ nesting levels), errors checked (`[[nodiscard]]`), and sparse, readable statements without compound side-effect chains?
+20. **Untrusted Input & Bounded Recursion:** Do recursive parsers on untrusted inputs enforce an explicit internal depth bound, and is `std::regex` avoided on untrusted network/serial payloads (per [compliance.md](../../rules/compliance.md))?
+21. **Wire-Protocol Spec Sync:** If bytes on the wire changed (framing, opcodes, checksums, packet fields), is the matching specification under `docs/protocols/` updated in the same change?
+22. **Anti-Slop & ASCII-Only Comments:** Are C++ inline comments concise, ASCII-only (`-`, `->`, `x`, `...`), focused on *why* (not *what*), and free of references to the current chat/task?
 
 ---
 
