@@ -181,7 +181,7 @@ flowchart TD
 
 ---
 
-### Phase 3: Upgrade Existing Skills & Add New C++17 / Scaffolding Skills
+### Phase 3: Upgrade Existing Skills & Add New C++17 / Scaffolding Skills *(Completed)*
 
 **Goal:** Close operational workflow gaps by upgrading `code-review`, adding 3 focused skills, and creating a single-file command reference.
 

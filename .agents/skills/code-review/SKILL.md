@@ -109,6 +109,17 @@ Review the diff against the safety rules defined in [compliance.md](../../rules/
    - *Primitive Obsession:* Are raw integers or floats passed instead of domain types (`ConfidenceScore`, `NormalizedCoord`, `PanSpeed`)?
    - *Feature Envy / Inappropriate Intimacy:* Does a processing class reach directly into private internals of models?
    - *Resource Management:* Are there raw `new` or `delete` calls instead of RAII containers/smart pointers?
+6. **Untrusted Input, Complexity & Anti-Slop Checks:**
+   - *Bounded Recursion:* Every recursive parser on untrusted input (ONVIF XML/SOAP, KLV, NMEA, protocol decoders) must enforce an internal depth bound; `std::regex` is banned on untrusted payloads.
+   - *Hot-Path Complexity:* Flag $O(n^2)$ scans/erasures in frame or packet loops and unredacted credentials/tokens in network logs or HTTP/SOAP responses.
+   - *Anti-Slop Comments:* Flag comments that restate *what* the code does, reference the current chat/task, or introduce non-ASCII typography (`—`, `→`, `×`) in C++ files.
+
+### Approach & Design Gate (New Components / Subsystems)
+Run this gate whenever a diff introduces a new class, library, or subsystem—before nitpicking syntax:
+- **Reuse over reinvention:** Search for existing helpers, transports, ring buffers, or value objects before adding new ones.
+- **Clear ownership & lifetime:** Prefer RAII and deterministic ownership over manual liveness flags (`isAlive_`) or hand-tracked raw pointers.
+- **Right-sized machinery:** Reject speculative abstractions, unused configurability, or single-use wrappers.
+- **Root cause vs. symptom:** Fixes layered on top of fixes indicate a design flaw to correct rather than guard around.
 
 ### Axis 2: Subsystem Specification & Correctness
 Review the diff against the specific subsystem's functional invariants:
@@ -149,7 +160,7 @@ Review the diff against the specific subsystem's functional invariants:
      ```
 3. **Inspect Axis 2 (Subsystem Specification):**
    - Validate mathematical, wire, or protocol invariants against module requirements.
-4. **Generate Prioritized Feedback:**
-   - **🔴 Blocker:** MISRA/CERT violations, dynamic allocations in `noexcept` paths, Qt leakage into non-Qt libraries, or protocol corruption.
-   - **🟡 Warning:** Fowler code smells, missing `[[nodiscard]]`, missing Doxygen documentation, or numerical precision warnings.
-   - **🟢 Suggestion:** Constexpr optimizations, naming clarity, or test coverage expansion.
+4. **Generate Severity-Tiered Feedback:**
+   - **Blocking** — must fix before merge: MISRA/CERT violations, dynamic allocations in `noexcept` paths, unbounded recursion or `std::regex` on untrusted input, Qt leakage into Core libraries, credential leaks, or protocol/wire corruption without spec sync.
+   - **Suggestion** — design or quality improvement: Approach & Design Gate findings, Fowler code smells, $O(n^2)$ hot-path scans, missing `[[nodiscard]]`, missing Doxygen, or numerical stability improvements.
+   - **Nit** — optional style/cosmetic feedback: `constexpr` opportunities, naming clarity, or anti-slop comment cleanup.
