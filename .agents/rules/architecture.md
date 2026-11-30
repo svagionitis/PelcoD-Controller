@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 # Architecture & Layer Boundaries
 
 ## 1. Multi-Subsystem Tiered Architecture
@@ -70,6 +74,8 @@ flowchart TD
    - Always use `#pragma once` as the first non-comment line. Never use legacy `#ifndef / #define` guards.
 5. **Cross-Platform Portability:**
    - All I/O, serial transport, network, and system drivers must compile and run cleanly on both **Linux** (POSIX termios, BSD sockets) and **Windows** (Win32 Comm API, Winsock2). Platform-specific branches must be cleanly encapsulated behind abstract interfaces (e.g. `ITransport`).
+6. **Wire-Protocol Spec Sync:**
+   - Any change that alters bytes on the wire (framing, opcodes, checksums, delimiters, or packet fields) must update the corresponding protocol specification under `docs/protocols/` in the same change. Refactors that preserve wire layout do not require a spec update.
 
 ---
 

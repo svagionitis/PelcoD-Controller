@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "Apply when composing, reviewing, or formatting Git commit messages."
+---
+
 # Git Commit Instructions
 
 When writing a commit message, follow these strict repository rules:

@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: glob
+globs: "libs/**/*.{h,hpp,cpp}"
 ---
 
 # Domain Modeling & Value Objects Standard

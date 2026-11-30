@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: glob
+globs: "**/*.{h,hpp,cpp}"
 ---
 
 # Zen of Systems Engineering (PEP 20 Applied)

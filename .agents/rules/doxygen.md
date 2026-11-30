@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "Apply when writing or updating Doxygen API documentation comments on C++ classes, structs, methods, or free functions."
+---
+
 # Doxygen Documentation Requirements
 
 Every class, struct, interface, method, and free function must be fully documented using Doxygen structural tags before generation. Use the `///` triple-slash comment style.

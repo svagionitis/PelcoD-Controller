@@ -1,3 +1,8 @@
+---
+trigger: glob
+globs: "**/*.{h,hpp,cpp}"
+---
+
 # C++17 Language Rules & RAII
 
 ## Memory & Resource Management

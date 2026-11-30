@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: glob
+globs: "**/*.{h,hpp,cpp}"
 ---
 
 # Include-What-You-Use (IWYU) & `<cstdint>` Policy

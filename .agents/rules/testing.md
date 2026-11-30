@@ -1,3 +1,8 @@
+---
+trigger: glob
+globs: "tests/**/*"
+---
+
 # Testing & Verification Standards
 
 This rule governs automated testing, hardware-free simulation, and regression testing across the **entire codebase**—encompassing all current test targets and **any newly added libraries** in this repository.

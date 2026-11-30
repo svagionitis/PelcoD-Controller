@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: glob
+globs: "**/*.md"
 ---
 
 # Relative Paths in Documentation & Comments Standard
