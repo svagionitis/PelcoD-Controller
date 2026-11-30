@@ -208,14 +208,15 @@ flowchart TD
 
 ---
 
-### Phase 4: Add Lifecycle Hooks (`.agents/hooks.json`)
+### Phase 4: Add Lifecycle Hooks (`.agents/hooks.json`) *(Completed)*
 
 **Goal:** Deterministically prevent accidental bypassing of repository safety checks (inspired by Glances `.claude/settings.json`).
 
 1. **Create `.agents/scripts/block_no_verify.py`** (cross-platform Python 3 script supporting both Windows PowerShell and Linux bash):
-   - Reads the `PreToolUse` hook payload from stdin (`run_command` tool arguments).
-   - Rejects (exits non-zero with a clear explanation) any command containing `git commit` or `git push` combined with `--no-verify` or `-n`.
-2. **Create `.agents/hooks.json`:**
+   - Reads the `PreToolUse` JSON payload from stdin (`toolCall.args.CommandLine`).
+   - Emits `{"decision": "deny", "reason": "..."}` for `git commit` with `--no-verify` / `-n` and `git push` with `--no-verify` (ignoring quoted commit messages and allowing `git push -n` / `--dry-run`).
+   - Emits `{"decision": "ask"}` for all allowed commands so default permission rules (and Always Allow cache) remain active.
+2. **Create `.agents/hooks.json`** (commands run with CWD set to `.agents/`):
    ```json
    {
      "block-no-verify": {
@@ -225,7 +226,7 @@ flowchart TD
            "hooks": [
              {
                "type": "command",
-               "command": "python3 .agents/scripts/block_no_verify.py",
+               "command": "python3 scripts/block_no_verify.py",
                "timeout": 5
              }
            ]
@@ -234,12 +235,13 @@ flowchart TD
      }
    }
    ```
-   *(Note: Verify whether `python` or `python3` is the canonical interpreter on the target Windows/Linux dev environments before enabling.)*
 3. **Verify Phase 4:**
-   - Unit-test `.agents/scripts/block_no_verify.py` with sample JSON payloads:
-     - `git commit -m "Core: fix frame parser"` -> exit `0` (allowed).
-     - `git commit --no-verify -m "wip"` -> exit non-zero (blocked).
-     - `git push --no-verify` -> exit non-zero (blocked).
+   - Unit-test `.agents/scripts/block_no_verify.py` from `.agents/` with sample `PreToolUse` JSON payloads:
+     - `git commit -m "Core: fix frame parser"` -> `{"decision": "ask"}` (allowed).
+     - `git commit -m "add --no-verify guard"` -> `{"decision": "ask"}` (allowed).
+     - `git push -n origin main` -> `{"decision": "ask"}` (allowed; `--dry-run`).
+     - `git commit --no-verify -m "wip"` / `git commit -an -m "wip"` -> `{"decision": "deny", ...}` (blocked).
+     - `git push --no-verify` -> `{"decision": "deny", ...}` (blocked).
 
 ---
 
