@@ -245,16 +245,16 @@ flowchart TD
 
 ---
 
-### Phase 5: End-to-End Verification & Acceptance Criteria
+### Phase 5: End-to-End Verification & Acceptance Criteria *(Completed)*
 
-Run the following verification checks after completing Phases 1–4:
+Run the following verification checks after completing Phases 1–4 (and adding root [AGENTS.md](../AGENTS.md)):
 
 | Check | Command / Action | Acceptance Criterion |
 | :--- | :--- | :--- |
-| **Relative doc paths** | `python3 .agents/skills/relative-paths-docs/scripts/verify_relative_paths.py` | `0` violations across `docs/` and `.agents/` |
-| **Per-file rule size cap** | Inspect byte size of all `.agents/rules/*.md` | Every rule `< 24,000` bytes |
-| **Always-on budget** | Sum character/token count of the 4 `always_on` rules | Well below `20,000` tokens (target `< 4,000` tokens) |
-| **Hook dry-run** | Pipe test JSON payloads to `.agents/scripts/block_no_verify.py` | Blocks `--no-verify`, allows normal git commands |
+| **Relative doc paths** | `python3 .agents/skills/relative-paths-docs/scripts/verify_relative_paths.py --strict` | `0` violations across `AGENTS.md`, `docs/`, and `.agents/` |
+| **Per-file rule size cap** | Inspect byte size of `AGENTS.md` and all `.agents/rules/*.md` | Every rule `< 24,000` bytes |
+| **Always-on budget** | Sum byte/token count of `AGENTS.md` + the 4 `always_on` rules | Well below `20,000` tokens (target `< 6,000` tokens) |
+| **Hook dry-run** | Pipe test JSON payloads to `.agents/scripts/block_no_verify.py` from `.agents/` | Denies `--no-verify` (`{"decision": "deny"}`), allows normal git commands (`{"decision": "ask"}`) |
 | **Skill discovery** | Inspect YAML frontmatter of all `.agents/skills/*/SKILL.md` | Valid `name` + `description` on all 12 skills |
 
 ---
@@ -277,3 +277,4 @@ Run the following verification checks after completing Phases 1–4:
 | Create | `.agents/docs/commands.md` | 3 |
 | Create | `.agents/scripts/block_no_verify.py` | 4 |
 | Create | `.agents/hooks.json` | 4 |
+| Create | `AGENTS.md` | 5 |
