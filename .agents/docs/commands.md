@@ -61,6 +61,9 @@ ctest --test-dir build -C RelWithDebInfo -R "Nmea" --output-on-failure
 
 # clang-tidy on specific changed files (requires compile_commands.json)
 clang-tidy -p build libs/<Module>/<File>.cpp
+
+# Tier 1 Core MC/DC & branch coverage (Linux/WSL, Clang 18+ for native MC/DC)
+./scripts/ci_mcdc_coverage.sh --module <Module> --target Test<Module>
 ```
 
 ---

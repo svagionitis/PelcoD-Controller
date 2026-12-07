@@ -77,3 +77,6 @@ When fixing any defect or regression in any module:
    - Multi-threaded data structures (e.g. `CircularByteRing`, pacing queues) must include multi-threaded stress tests verifying zero byte loss, thread-safety, and absence of data races under ThreadSanitizer (`-fsanitize=thread`).
 5. **Universal Seam Rule for Any Future Library:**
    - Any new library added under `libs/<NewModule>` must include a companion test directory under `tests/<NewModule>Tests/` with hardware-decoupled mock seams.
+6. **MC/DC & Fault Injection (Tier 1 Core Only):**
+   - For Tier 1 Core protocol parsers, safety limits, and state machines, cover compound conditions (`&&`/`||` independence pairs) and deterministic fault paths (disconnects, malformed/truncated frames, queue/ring overflow).
+   - Measure via `./scripts/ci_mcdc_coverage.sh` and follow [mcdc-verification](../skills/mcdc-verification/SKILL.md).
